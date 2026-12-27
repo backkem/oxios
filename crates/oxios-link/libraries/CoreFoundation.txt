@@ -1,8 +1,15 @@
-# Not called where a font is handed in: Xilem's crate for fonts asks the system for one by these. No signature was needed.
+# To look for a font of the phone's, as Xilem's crate for fonts does where none is handed in. Apple's documentation of Core
+# Foundation.
 library /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation
 
+_CFArrayGetCount
+_CFArrayGetValueAtIndex
 _CFDictionaryCreate
+_CFGetTypeID
 _CFRelease
+_CFRetain
 _CFStringCreateWithBytes
 _CFStringGetBytes
 _CFStringGetLength
+_CFURLCopyFileSystemPath
+_CFURLGetTypeID

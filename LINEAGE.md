@@ -1,7 +1,7 @@
 # What goes into this work and is not a Rust crate
 
 For each: what it is, where it was read, its licence and what states it, what is made of it, and where that ends up.
-What an app is made of here is this repository's own, but for one crate and its example: `crates/oxios-xilem` and
+What an app is made of here is this repository's own, but for one crate and the apps that use it: `crates/oxios-xilem`, `programs/life` and
 `examples/counter` draw by Xilem, and take two crates from [oxidroid](https://github.com/backkem/oxidroid) (`oxi-view`, `oxidroid-ending`; MIT or
 Apache 2.0, its own `LINEAGE.md`). The Rust crates are in `Cargo.lock`, each with its licence in its own manifest. The work
 itself is under MIT or Apache 2.0, as its user chooses.
@@ -19,7 +19,7 @@ are undefined. That they are all in `/usr/lib/libSystem.B.dylib` was written by 
 system of Apple's, and `-lc` and `-lm` are other names of it. Which framework has the others was written by hand after the documentation that has each.
 
 Classes and messages are no symbols: a program asks for them by name while it runs. Which there are is written by hand in
-`crates/oxios-loader/src/system/{uikit,layers,graphics,foundation}.rs`, each message with its types.
+`crates/oxios-loader/src/system/{uikit,layers,graphics,foundation,core_foundation,fonts}.rs`, each message with its types.
 
 From the lists `crates/oxios-link` writes the stub libraries a program is linked against. They are used only to build; a
 program holds the names of the functions it calls.
@@ -60,6 +60,14 @@ copied, but for the few words of an error.
 | "Information Property List": `UIApplicationSceneManifest`, `UILaunchScreen`, `CFBundleExecutable`, `UISupportedInterfaceOrientations` | developer.apple.com, 2026-12-25 | as above | the keys an app must have to get a scene and all of the screen |
 | Wasmtime 50.0.1: `src/runtime/code_memory.rs`, `src/runtime/vm/sys/unix/{mmap,signals,unwind,vm}.rs`, `build.rs` | crates.io | Apache 2.0 with LLVM's exception: its `LICENSE` | what it asks of the system: how memory is reserved, which signals with which flags, what it reads and changes of the registers, that LLVM's `__register_frame` takes one description and libgcc's a table |
 | the crate `ash`, 0.38.0, `src/entry.rs` | crates.io | MIT or Apache 2.0: its manifest | the name a program opens Vulkan by on Apple's systems, and the one function it looks up there |
+| Core Foundation: `CFArrayGetValueAtIndex`, `CFDictionaryCreate`, `CFGetTypeID`, `CFStringCreateWithBytes`, `CFStringGetBytes`, `CFStringGetLength`, `CFURLCopyFileSystemPath` | developer.apple.com, 2026-12-27 | public documentation: read, nothing of it copied | the functions; what may be nothing; that a length counts as UTF-16 does; that the number of a kind may change; who lets go of what |
+| Core Text: `CTFontCollectionCreateFromAvailableFonts`, `CTFontCollectionCreateMatchingFontDescriptors`, `CTFontDescriptorCopyAttribute`, `kCTFontURLAttribute`, `CTFontDescriptorCreateWithAttributes`, `CTFontCreateWithFontDescriptor`, `CTFontCreateForString`, `CTFontCreateForStringWithLanguage`, `CTFontCopyFamilyName` | developer.apple.com, 2026-12-27 | as above | the same; that a font is always given, the best there is |
+| `NSSearchPathForDirectoriesInDomains` | developer.apple.com, 2026-12-27 | as above | that it names places in the order to look in them, and some that are not there |
+| `NSSearchPathDirectory`, `NSSearchPathDomain` and `CFUrlPathStyle` in .NET's binding | learn.microsoft.com, 2026-12-27 | public documentation: read, nothing of it copied | the numbers of the library directory, of all domains and of a POSIX path |
+| `kCFStringEncodingUTF8` in Factor's binding | docs.factorcode.org, 2026-12-27 | as above | its number |
+| "Objective-C Automatic Reference Counting", "Runtime support" | clang.llvm.org, 2026-12-27 | Apache 2.0 with LLVM's exception: the project's | `objc_retainAutoreleasedReturnValue` |
+| the crate `fontique`, 0.12.0, `src/backend/coretext.rs` | crates.io | Apache 2.0 or MIT: at its head | what Xilem asks where it looks for the fonts of a system, and that it reads their files itself |
+| the crate `objc2-core-foundation`, 0.3.2: `src/string.rs`, `url.rs`, `array.rs`, `retained.rs`, which its authors wrote by hand; and `objc2-foundation`, 0.3.2, `src/string.rs`, likewise | crates.io | MIT, Apache 2.0 or Zlib; MIT: their manifests | with what a program calls the functions above, that `CFRetain` and `CFRelease` are given no nothing, and that a text is read by `lengthOfBytesUsingEncoding:` and `UTF8String` |
 | the crates `objc2-metal` and `objc2-foundation`, 0.3.2: `src/device.rs`; `src/array.rs` and `src/iter.rs`, which their authors wrote by hand; and `parking_lot_core`, 0.9: `src/thread_parker/unix.rs` | crates.io | MIT; MIT or Apache 2.0: their manifests | what a program asks where it looks for a GPU by Metal and finds none: `MTLCreateSystemDefaultDevice`, an `NSArray` begun `initWithObjects:count:` and walked through `countByEnumeratingWithState:objects:count:`; that a wait is until a time of day |
 | The Itanium C++ ABI, exceptions | itanium-cxx-abi.github.io | not opened: the names are as the linker gives them, and what they are called with goes by unread to LLVM's own, which Rust links into the loader | which names belong to it |
 
@@ -74,8 +82,10 @@ library, and that a constant is in the one whose documentation names it; `BOOL` 
 fingers are taken away before it hears that it goes; that what we make our app of is enough for a phone to start it;
 that an app hears of a phone set otherwise while it was away when it comes back, and of the traits before its view is laid
 out; that letters of all sizes grow alike, which on a phone they need not; that a sheet to share leaves the app in use; that the 1 of
-`UIDeviceFamily` is an iPhone, and that an app for it alone needs no place for that sheet on an iPad. From memory: `struct timeval`'s
-smaller second number, what `NSFastEnumerationState` holds, that an app which the phone has stopped hears of no interrupted call afterwards, and that `objc_alloc` is `alloc` said shorter.
+`UIDeviceFamily` is an iPhone, and that an app for it alone needs no place for that sheet on an iPad. Of its fonts: which there are, that an
+app may read their files, which one Xilem then takes for the words of an app that brings none, and which places
+`NSSearchPathForDirectoriesInDomains` names; the test ground has one font, Roboto, in `/System/Library/Fonts`. From memory: `struct timeval`'s
+smaller second number, `CFRange`, the four bytes of an encoding and the 4 of `NSUTF8StringEncoding`, what `NSFastEnumerationState` holds, that an app which the phone has stopped hears of no interrupted call afterwards, and that `objc_alloc` is `alloc` said shorter.
 
 ## Formats written here
 
@@ -131,6 +141,8 @@ not here, and a line here without its file.
 | `Cargo.lock` | written by cargo: `serde_json` and what it brings, for the tools alone; RustCrypto's crates for signing and what they bring, for the tools alone (`docs/signing.md` names them); and Xilem 0.5.0 with what it brings, for `crates/oxios-xilem`. All are from crates.io, Xilem's at the versions oxidroid has. And oxidroid's two crates, from its public repository, at the commit that `Cargo.toml` names; one of them wants two more on Android alone, which are never compiled here. Among Xilem's, for an iPhone only, are `objc2` and its crates for Core Foundation, Core Text and Foundation (MIT, or also Apache 2.0 or Zlib), which their authors generate from the headers of Apple's SDK: they are the library's, and nothing here is taken from them |
 | `LICENSE-APACHE` | the text of the Apache License 2.0 |
 | `LICENSE-MIT` | the text of the MIT licence |
+| `crates/oxios-ground/fonts/LICENSE.txt` | the text of the Apache License 2.0, as it lies beside the font in oxidroid |
+| `crates/oxios-ground/fonts/Roboto-Regular.ttf` | the font Roboto: Copyright 2011 Google Inc., Apache 2.0, whose text is beside it. The font of the tests of Masonry, which Xilem draws with, copied from there by oxidroid and from oxidroid here. It is the one font of the test ground, so that pictures are the same everywhere; no app holds it |
 | `crates/oxios-link/libraries/CoreFoundation.txt` | written here, by hand: "Which functions, and of which library", above |
 | `crates/oxios-link/libraries/CoreGraphics.txt` | the same |
 | `crates/oxios-link/libraries/CoreText.txt` | the same |
@@ -147,16 +159,16 @@ not here, and a line here without its file.
 | `crates/oxios-sign/made-up/root.cer` | the same: the root |
 | `examples/counter/Info.plist` | written here, by hand: what an iPhone is told of the app |
 | `examples/counter/day.txt` | written here: a script |
-| `examples/counter/fonts/LICENSE.txt` | the text of the Apache License 2.0, as it lies beside the font in oxidroid |
-| `examples/counter/fonts/Roboto-Regular.ttf` | the font Roboto: Copyright 2011 Google Inc., Apache 2.0, whose text is beside it. The font of the tests of Masonry, which Xilem draws with, copied from there by oxidroid and from oxidroid here. The counter holds it, so that its pictures are the same everywhere |
-| `examples/counter/record.txt` | written here: what the example shows in `day.txt`, as sums, by its own test on Windows |
-| `examples/counter/taps.txt` | written here: a script, with the taps of `oxi-view`'s own test |
-| `examples/counter/view.txt` | cut from oxidroid, `crates/oxi-view/tests/record/record.txt`: what its test shows for the same taps |
 | `examples/window/Info.plist` | written here, by hand |
 | `examples/window/day.txt` | written here: a script |
 | `programs/away/Info.plist` | written here, by hand |
 | `programs/away/script.txt` | written here: a script |
 | `programs/first/first.txt` | written here: a file for the program to read |
+| `programs/life/Info.plist` | written here, by hand |
+| `programs/life/day.txt` | written here: a script |
+| `programs/life/record.txt` | written here: what the program shows in `day.txt`, as sums, by its own test on Windows |
+| `programs/life/taps.txt` | written here: a script, with the taps of `oxi-view`'s own test |
+| `programs/life/view.txt` | cut from oxidroid, `crates/oxi-view/tests/record/record.txt`: what its test shows for the same taps |
 | `programs/mistakes/Info.plist` | written here, by hand |
 | `programs/mistakes/touch.txt` | written here: a script |
 | `rust-toolchain.toml` | written here |

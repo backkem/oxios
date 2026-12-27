@@ -29,7 +29,7 @@ const MOST: usize = 1 << 30;
 /// What was given and not taken back: where, and how much.
 static GIVEN: Mutex<BTreeMap<usize, usize>> = Mutex::new(BTreeMap::new());
 
-/// Only new memory, wherever there is room.
+/// New memory, or a file from its beginning to be read, wherever there is room.
 unsafe extern "C" fn mmap(
     at: *mut c_void,
     size: usize,
@@ -39,8 +39,9 @@ unsafe extern "C" fn mmap(
     from: i64,
 ) -> *mut c_void {
     const CALL: &str = "_mmap";
-    // MAP_PRIVATE and MAP_ANON.
+    // MAP_PRIVATE and MAP_ANON; and MAP_SHARED, by which what others write to the file is seen.
     const NEW: c_int = 0x1002;
+    const SHARED: c_int = 1;
     // MAP_JIT, by which a program says that it is to be executed.
     const MAP_JIT: c_int = 0x800;
     allowed(may, CALL);
@@ -49,7 +50,9 @@ unsafe extern "C" fn mmap(
             "{CALL} is asked for memory for code made while the program runs: iOS gives an app none"
         );
     }
-    if (how, file, from) != (NEW, -1, 0) || !at.is_null() || size == 0 {
+    let new = (how, file) == (NEW, -1);
+    let read = (how, may) == (SHARED, PROT_READ) && file >= 0;
+    if !(new || read) || from != 0 || !at.is_null() || size == 0 {
         stop!("{CALL} has no answer yet for {at:?}, {size}, {may:#x}, {how:#x}, {file}, {from}");
     }
     if size > MOST {
@@ -57,11 +60,11 @@ unsafe extern "C" fn mmap(
             "{CALL} is asked for {size} addresses at once: that an iPhone has them for an app is not known"
         );
     }
-    let size = size.next_multiple_of(PAGE);
+    let (bytes, size) = (size, size.next_multiple_of(PAGE));
     // Linux's pages are smaller: from more than is asked for, the part that lies on Apple's.
-    let new = linux::MAP_PRIVATE | linux::MAP_ANONYMOUS;
+    let anew = linux::MAP_PRIVATE | linux::MAP_ANONYMOUS;
     // SAFETY: new memory.
-    let room = unsafe { linux::mmap(ptr::null_mut(), size + PAGE, may, new, -1, 0) };
+    let room = unsafe { linux::mmap(ptr::null_mut(), size + PAGE, may, anew, -1, 0) };
     if room.addr() == usize::MAX {
         errors::from(-1);
         return room;
@@ -78,6 +81,16 @@ unsafe extern "C" fn mmap(
         }
         start
     };
+    if read {
+        // SAFETY: over what was just given, whose last page is empty where the file has ended.
+        let mapped = unsafe { linux::mmap(start, bytes, may, how | linux::MAP_FIXED, file, from) };
+        if mapped != start {
+            errors::from(-1);
+            // SAFETY: what was just given, and nobody has.
+            unsafe { linux::munmap(start, size) };
+            return ptr::without_provenance_mut(usize::MAX);
+        }
+    }
     locked(&GIVEN).insert(start.expose_provenance(), size);
     start
 }

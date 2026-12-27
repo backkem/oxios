@@ -1,4 +1,4 @@
-# Objective-C's runtime: Apple's reference "Objective-C Runtime". `objc_retain`, `objc_release` and the two for a pool
+# Objective-C's runtime: Apple's reference "Objective-C Runtime". The two that hold an object, `objc_release` and the two for a pool
 # are what a compiler calls: Clang's "Objective-C Automatic Reference Counting", "Runtime support".
 library /usr/lib/libobjc.A.dylib
 
@@ -15,5 +15,6 @@ _objc_msgSend
 _objc_registerClassPair
 _objc_release
 _objc_retain
+_objc_retainAutoreleasedReturnValue
 _object_getClass
 _sel_registerName

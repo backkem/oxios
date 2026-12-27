@@ -5,11 +5,13 @@
 //! An argument that no program here has passed yet has no answer, and stops the run ([`stop`](crate::stop)).
 
 pub mod arguments;
+mod core_foundation;
 mod directories;
 mod dispatch;
 mod errors;
 mod events;
 mod files;
+mod fonts;
 mod foundation;
 mod graphics;
 mod layers;
@@ -120,23 +122,6 @@ const REFUSALS: &[Entry] = refusals! {
     "_pthread_main_np"
 };
 
-/// To look for a font of the system's.
-const CORE_FOUNDATION: &[Entry] = refusals! {
-    "_CFDictionaryCreate"
-    "_CFRelease"
-    "_CFStringCreateWithBytes"
-    "_CFStringGetBytes"
-    "_CFStringGetLength"
-};
-
-const CORE_TEXT: &[Entry] = refusals! {
-    "_CTFontCopyFamilyName"
-    "_CTFontCreateForString"
-    "_CTFontCreateForStringWithLanguage"
-    "_CTFontCreateWithFontDescriptor"
-    "_CTFontDescriptorCreateWithAttributes"
-};
-
 /// To put a layer for Vulkan into a window.
 const OBJECTS: &[Entry] = refusals! {
     "_class_addIvar"
@@ -150,7 +135,6 @@ const OBJECTS: &[Entry] = refusals! {
     "_objc_initWeak"
     "_objc_loadWeakRetained"
     "_objc_msgSendSuper"
-    "_objc_retainAutoreleasedReturnValue"
     "_sel_getName"
 };
 
@@ -202,14 +186,8 @@ const LIBRARIES: &[(&str, &[&[Entry]])] = &[
             REFUSALS,
         ],
     ),
-    (
-        "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation",
-        &[CORE_FOUNDATION],
-    ),
-    (
-        "/System/Library/Frameworks/CoreText.framework/CoreText",
-        &[CORE_TEXT],
-    ),
+    (core_foundation::LIBRARY, &[core_foundation::ANSWERS]),
+    (fonts::LIBRARY, &[fonts::ANSWERS, fonts::VALUES]),
     // Brought along by the crate `libc`; nobody takes anything of it.
     ("/usr/lib/libiconv.2.dylib", &[]),
     ("/System/Library/Frameworks/Metal.framework/Metal", &[METAL]),

@@ -1,18 +1,35 @@
 //! A count, and a button that raises it: the smallest app with a Xilem view for its screen.
-//!
-//! With the argument `fall` it panics at the third tap, to show what is told of that at the next start.
 
-#![forbid(unsafe_code)]
+use oxios_xilem::{App, Device, Plain};
+use xilem_masonry::WidgetView;
+use xilem_masonry::view::{MainAxisAlignment, flex_col, label, text_button};
 
-mod counter;
-#[cfg(test)]
-mod tests;
-
-fn main() {
-    #[cfg(target_os = "ios")]
-    oxios_xilem::run::<counter::Counter>();
-    #[cfg(not(target_os = "ios"))]
-    eprintln!(
-        "this one is for an iPhone: `cargo oxios run -p counter --script examples/counter/day.txt -- fall`"
-    );
+/// The app: all it knows.
+struct Counter {
+    count: u32,
 }
+
+impl App for Counter {
+    type Look = Plain;
+
+    fn begin(kept: &[u8], _: &Device) -> Counter {
+        Counter {
+            count: kept.try_into().map_or(0, u32::from_le_bytes),
+        }
+    }
+
+    fn view(&mut self) -> impl WidgetView<Counter> + use<> {
+        flex_col((
+            label(self.count.to_string()).text_size(48.0),
+            text_button("One more", |app: &mut Counter| app.count += 1),
+        ))
+        .main_axis_alignment(MainAxisAlignment::Center)
+    }
+
+    /// So that the count is there again when iOS has ended the app out of sight.
+    fn kept(&self) -> Vec<u8> {
+        self.count.to_le_bytes().to_vec()
+    }
+}
+
+oxios_xilem::app!(Counter);

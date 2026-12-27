@@ -32,11 +32,10 @@ cargo oxios wasmshim ../wasmshim
 Then run the counter:
 
 ```sh
-cargo oxios run -p counter --script examples/counter/day.txt -- fall
+cargo oxios run -p counter --script examples/counter/day.txt
 ```
 
-The app's screen comes out as PNG files, wherever the script asks for one. `fall` is an argument of the app: it makes it
-crash on purpose, so that you can see what it says about that at the next start.
+The app's screen comes out as PNG files, wherever the script asks for one: in `target/pictures/counter`.
 
 **It isn't iOS.** The program is the real one, instruction for instruction. What answers it is ours: a small ARM64 Linux
 program that stands in for the parts of the C library, Objective-C and UIKit that these apps use, written from public
@@ -46,15 +45,66 @@ be stretched. Whether our answers are the right ones, only a phone can say.
 
 ## A whole app
 
-`examples/counter` is an app with a [Xilem](https://docs.rs/xilem_masonry) view: a number and a button. You write what is on
-the screen and what the app wants to keep. `oxios-xilem` takes care of what people expect from any app:
+This is all of `counter`'s Rust code. The screen is a [Xilem](https://docs.rs/xilem_masonry) view, and `Plain` gives it
+Xilem's standard look.
+
+```rust
+use oxios_xilem::{App, Device, Plain};
+use xilem_masonry::WidgetView;
+use xilem_masonry::view::{MainAxisAlignment, flex_col, label, text_button};
+
+/// The app: all it knows.
+struct Counter {
+    count: u32,
+}
+
+impl App for Counter {
+    type Look = Plain;
+
+    fn begin(kept: &[u8], _: &Device) -> Counter {
+        Counter {
+            count: kept.try_into().map_or(0, u32::from_le_bytes),
+        }
+    }
+
+    fn view(&mut self) -> impl WidgetView<Counter> + use<> {
+        flex_col((
+            label(self.count.to_string()).text_size(48.0),
+            text_button("One more", |app: &mut Counter| app.count += 1),
+        ))
+        .main_axis_alignment(MainAxisAlignment::Center)
+    }
+
+    /// So that the count is there again when iOS has ended the app out of sight.
+    fn kept(&self) -> Vec<u8> {
+        self.count.to_le_bytes().to_vec()
+    }
+}
+
+oxios_xilem::app!(Counter);
+```
+
+The only other files it needs are its `Cargo.toml` and `Info.plist`, both in `examples/counter`. If you know
+[oxidroid](https://github.com/backkem/oxidroid): it's the same app as over there, with another first line and another last one.
+
+`oxios-xilem` takes care of what people expect from any app:
 
 - It is drawn again at once when the phone is turned, switched between light and dark, or set to larger letters.
-- Its content stays clear of the camera and the rounded corners.
+- It is told how much the camera and the rounded corners cover, so that it can keep its content clear of them.
 - What it kept is there again after the phone has ended it in the background.
 - If it panicked, it says so at the next start, with a way to share the report.
 
+To see all of that at once, crash included, run `programs/life`. It is a counter too, with its own colours for day and night:
+
+```sh
+cargo oxios run -p life --script programs/life/day.txt -- fall
+```
+
 There is no keyboard yet, no second finger and no support for screen readers.
+
+Its text is drawn with the phone's own fonts. The test ground has one font, Roboto, so there every app looks as if it had
+picked that. Which fonts an iPhone gives your app, and which one it ends up with, we don't know yet. If you want to be sure,
+bring your own: `App::fonts` takes one.
 
 If you'd rather draw everything yourself, `examples/window` is an app without Xilem: just a window and its pixels.
 
@@ -64,9 +114,6 @@ If you'd rather draw everything yourself, `examples/window` is an app without Xi
 2. Change the name: `name` in `Cargo.toml`, and `CFBundleExecutable`, `CFBundleIdentifier` and `CFBundleName` in
    `Info.plist`.
 3. Run `cargo oxios build -p <your app>`.
-
-Leave `fonts()` in, with the counter's font or another. Without it an app takes the phone's own fonts, and such an app does not
-build yet: it needs functions that are on none of the lists below.
 
 Files that should lie beside the program go into a folder `resources`. Your app can also live outside this folder: point to
 it with `--manifest-path`, and copy `[profile.release]` from the `Cargo.toml` here into yours.
@@ -147,7 +194,7 @@ them, and none of them has run on a phone.
 - **A server.** Seven components with a network of their own run as one app. It connects to its counterpart on a PC and serves a
   web page.
 
-Two things you can check yourself with `cargo xtask check`: the counter gives the same pictures here as on your PC, pixel for
+Two things you can check yourself with `cargo xtask check`: `programs/life` gives the same pictures here as on your PC, pixel for
 pixel, and a program built with `panic = "unwind"` catches a panic and goes on.
 
 ## Contributing
@@ -158,7 +205,7 @@ Run these before you send a change:
 cargo fmt --all --check
 cargo test
 cargo clippy --all-targets -- -D warnings
-cargo clippy --target aarch64-apple-ios -p counter -p window -p first -p mistakes -- -D warnings
+cargo clippy --target aarch64-apple-ios -p counter -p life -p window -p first -p mistakes -- -D warnings
 cargo clippy --target aarch64-unknown-linux-musl -p oxios-loader -- -D warnings
 cargo xtask check
 ```

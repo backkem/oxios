@@ -12,6 +12,9 @@ pub const LIBRARY: &str = "/System/Library/Frameworks/Foundation.framework/Found
 pub const ANSWERS: &[Entry] = &[
     ("_NSRunLoopCommonModes", || *COMMON_MODES),
     ("_NSHomeDirectory", || home as *const () as usize),
+    ("_NSSearchPathForDirectoriesInDomains", || {
+        directories as *const () as usize
+    }),
 ];
 
 pub const KINDS: &[Kind] = &[
@@ -35,7 +38,10 @@ pub const KINDS: &[Kind] = &[
     },
     Kind {
         name: "NSString",
-        own: messages! { "UTF8String" "*@:" => bytes, },
+        own: messages! {
+            "UTF8String" "*@:" => bytes,
+            "lengthOfBytesUsingEncoding:" "Q@:Q" => length,
+        },
         class: messages! { "stringWithUTF8String:" "@@:*" => string, },
         ..PLAIN
     },
@@ -99,8 +105,13 @@ static COMMON_MODES: LazyLock<usize> =
 
 /// Whether `id` is the text of that constant.
 pub fn is_common_modes(id: Id) -> bool {
+    is_constant(id, *COMMON_MODES)
+}
+
+/// Whether `id` is the object of the constant at `at`, which [`constant`] gave.
+pub fn is_constant(id: Id, at: usize) -> bool {
     // SAFETY: `constant` put an object's address there for good.
-    id == unsafe { *std::ptr::with_exposed_provenance::<Id>(*COMMON_MODES) }
+    id == unsafe { *std::ptr::with_exposed_provenance::<Id>(at) }
 }
 
 pub fn string_of(text: &str) -> Held {
@@ -116,6 +127,15 @@ unsafe extern "C" fn string(_class: Id, _selector: usize, from: *const c_char) -
 extern "C" fn bytes(string: Id, _selector: usize) -> *const c_char {
     let text = body::<Text>(string, "UTF8String").0.clone();
     CString::new(text).unwrap_or_default().into_raw()
+}
+
+/// How many bytes `UTF8String` has, without its end.
+extern "C" fn length(string: Id, _selector: usize, encoding: usize) -> usize {
+    // NSUTF8StringEncoding.
+    if encoding != 4 {
+        stop!("lengthOfBytesUsingEncoding: has no answer yet for the encoding {encoding}");
+    }
+    body::<Text>(string, "lengthOfBytesUsingEncoding:").0.len()
 }
 
 extern "C" fn array_of(_class: Id, _selector: usize, object: Id) -> Id {
@@ -173,13 +193,26 @@ unsafe extern "C" fn some_of(
     }
 }
 
-/// The app's own part of the phone. Of what an iPhone has there, `Library` alone is made.
+/// The app's own part of the phone.
+const HOME: &str = "/container";
+
+/// Of what an iPhone has there, `Library` alone is made.
 extern "C" fn home() -> Id {
-    const HOME: &str = "/container";
     if let Err(why) = std::fs::create_dir_all(format!("{HOME}/Library")) {
         stop!("{HOME}: {why}");
     }
     string_of(HOME).lend()
+}
+
+/// Where a kind of file may lie, the app's own place first and the system's last. A phone too names some that are not there.
+extern "C" fn directories(kind: usize, domains: usize, whole: bool) -> Id {
+    // NSLibraryDirectory, NSAllDomainsMask.
+    if (kind, domains, whole) != (5, 0xffff, true) {
+        stop!("_NSSearchPathForDirectoriesInDomains has no answer yet for {kind} in {domains:#x}");
+    }
+    let own = format!("{HOME}/Library");
+    let all = [own.as_str(), "/Library", "/System/Library"].map(string_of);
+    Held::new("NSArray", Arc::new(Things(all.into()))).lend()
 }
 
 /// A set has no order, and a program may not count on one: they come the other way round than they went in.

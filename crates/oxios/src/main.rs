@@ -188,7 +188,8 @@ impl<'a> Asked<'a> {
 
 /// Where what this machine needs for a run is built: in this workspace.
 fn target() -> PathBuf {
-    let here = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../target");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).ancestors().nth(2);
+    let here = root.unwrap_or(Path::new("")).join("target");
     std::env::var_os("CARGO_TARGET_DIR").map_or(here, PathBuf::from)
 }
 

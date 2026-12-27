@@ -1,0 +1,17 @@
+[package]
+name = "life"
+description = "A counter with a look of its own, through all that a person does to a phone, held against records of its pictures"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+oxios-uikit = { path = "../../crates/oxios-uikit" }
+oxios-xilem = { path = "../../crates/oxios-xilem" }
+xilem_masonry = "=0.5.0"
+masonry = { version = "=0.5.0", default-features = false }

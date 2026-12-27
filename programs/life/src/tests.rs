@@ -1,11 +1,12 @@
 //! The scripts of the test ground, played here: what an iPhone's program shows there is to be what is shown here.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
+use std::sync::Arc;
 use std::time::Duration;
 
-use oxi_view::Letters;
+use masonry::peniko::Blob;
 use oxios_uikit::{Did, Edges, Picture, Touch, Window};
-use oxios_xilem::{Host, Last};
+use oxios_xilem::{Fonts, Host, Last, Letters};
 
 use crate::counter::Counter;
 use script::{Finger, Part, Script, Step};
@@ -58,6 +59,12 @@ struct Run {
     shared: Vec<String>,
 }
 
+/// The one font that the test ground has, which the app finds there by itself.
+fn font() -> Fonts {
+    let roboto = include_bytes!("../../../crates/oxios-ground/fonts/Roboto-Regular.ttf");
+    Fonts::Only(Blob::new(Arc::new(roboto)))
+}
+
 fn window(device: Device) -> Window {
     let covered = device.covered;
     Window {
@@ -78,7 +85,7 @@ fn window(device: Device) -> Window {
 impl Run {
     fn new(device: Device, kept: Vec<u8>, last: Option<Last>) -> Run {
         let mut run = Run {
-            host: Host::new(kept, last),
+            host: Host::new(kept, last).with_fonts(font()),
             device,
             shown: true,
             wanted: false,

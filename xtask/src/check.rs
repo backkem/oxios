@@ -2,6 +2,7 @@
 
 mod away;
 mod counter;
+mod life;
 mod network;
 mod window;
 
@@ -61,8 +62,9 @@ pub fn run(private: Option<&Path>) -> Result<(), String> {
     println!("first: {plain}; and to catch a panic, {falls}");
     let network = package("network")?.build(&settings()).map_err(words)?;
     println!("network: {network}");
-    let [window, mistakes, counter, away] = ["window", "mistakes", "counter", "away"].map(app);
-    let (window, mistakes, counter, away) = (window?, mistakes?, counter?, away?);
+    let names = ["window", "mistakes", "counter", "life", "away"];
+    let [window, mistakes, counter, life, away] = names.map(app);
+    let (window, mistakes, counter, life, away) = (window?, mistakes?, counter?, life?, away?);
     let programs = [
         &plain,
         &falls,
@@ -70,6 +72,7 @@ pub fn run(private: Option<&Path>) -> Result<(), String> {
         &window.built,
         &mistakes.built,
         &counter.built,
+        &life.built,
         &away.built,
     ];
     println!(
@@ -133,7 +136,8 @@ pub fn run(private: Option<&Path>) -> Result<(), String> {
     network::run(&ground, &network)?;
     away::run(&ground, &away)?;
     window::run(&ground, &window, &mistakes)?;
-    counter::run(&ground, &counter)
+    counter::run(&ground, &counter)?;
+    life::run(&ground, &life)
 }
 
 /// Builds one of the apps, and says so.

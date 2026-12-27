@@ -1,8 +1,12 @@
-# As CoreFoundation.txt.
+# For the same. Apple's documentation of Core Text.
 library /System/Library/Frameworks/CoreText.framework/CoreText
 
+_CTFontCollectionCreateFromAvailableFonts
+_CTFontCollectionCreateMatchingFontDescriptors
 _CTFontCopyFamilyName
 _CTFontCreateForString
 _CTFontCreateForStringWithLanguage
 _CTFontCreateWithFontDescriptor
+_CTFontDescriptorCopyAttribute
 _CTFontDescriptorCreateWithAttributes
+_kCTFontURLAttribute

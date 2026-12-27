@@ -14,7 +14,7 @@
 //! let mut files = folder(Path::new("target/oxios/counter.app"), "app")?;
 //! files.push(("day.txt".to_owned(), "examples/counter/day.txt".into()));
 //! let image = ground.pack("counter", &files)?;
-//! let start = Start { program: "/app/counter", script: Some("/day.txt"), args: &["fall"] };
+//! let start = Start { program: "/app/counter", script: Some("/day.txt"), args: &[] };
 //! let ran = ground.run(&image, start)?;
 //! println!("{} pictures, exit code {}", ran.pictures.len(), ran.exit);
 //! # Ok::<(), oxios_ground::Error>(())

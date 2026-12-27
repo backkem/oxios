@@ -3,8 +3,10 @@
 use std::time::Duration;
 
 use oxi_view::raster::Way;
-use oxi_view::{Device, Insets, Letters, Look, Touch, Ui, Wants};
+use oxi_view::{Device, Fonts, Insets, LetGo, Letters, Look, Size, Touch, Ui, Wants};
 use oxios_uikit::{Did, Picture, Window};
+use xilem_masonry::WidgetView;
+use xilem_masonry::core::map_state;
 
 use crate::{App, Last};
 
@@ -14,18 +16,50 @@ const WAY: Way = Way {
     changed_only: true,
 };
 
+/// The app as `oxi_view` knows one.
+struct Shown<A>(A);
+
+impl<A: App> oxi_view::App for Shown<A> {
+    type Look = A::Look;
+
+    fn view(&mut self) -> impl WidgetView<Shown<A>> + use<A> {
+        map_state(self.0.view(), |shown: &mut Shown<A>| &mut shown.0)
+    }
+
+    fn device(&mut self, device: &Device) {
+        self.0.device(device);
+    }
+
+    fn theme(&self, device: &Device) -> <A::Look as Look>::Theme {
+        self.0.theme(device)
+    }
+
+    fn window(&mut self, window: Option<Size>) {
+        self.0.window(window);
+    }
+
+    fn let_go(&mut self, how: LetGo) {
+        self.0.let_go(how);
+    }
+
+    fn news(&mut self) {
+        self.0.news();
+    }
+}
+
 /// An app in its window: what happens to it goes in, and pictures come out.
 ///
 /// The first thing that happens is [`Host::window`]. Before it there is no app, and nothing else does anything.
 #[derive(Debug)]
 pub struct Host<A: App> {
-    ui: Option<Ui<A>>,
+    ui: Option<Ui<Shown<A>>>,
     /// What the app kept, and how it last ended, until it begins.
     kept: Vec<u8>,
     last: Option<Last>,
     /// All that is to be shared of how it ended.
     told: Option<String>,
     device: Option<Device>,
+    fonts: Option<Fonts>,
     /// The finger that the view hears.
     finger: Option<usize>,
     /// The latest time that the view was told. A touch may be of a time before that of the frame that was drawn last,
@@ -42,8 +76,18 @@ impl<A: App> Host<A> {
             last,
             told: None,
             device: None,
+            fonts: None,
             finger: None,
             now: Duration::ZERO,
+        }
+    }
+
+    /// The same with `fonts` in the place of the app's own or the system's: for a test, whose pictures are to be the same everywhere.
+    #[must_use]
+    pub fn with_fonts(self, fonts: Fonts) -> Host<A> {
+        Host {
+            fonts: Some(fonts),
+            ..self
         }
     }
 
@@ -75,9 +119,10 @@ impl<A: App> Host<A> {
         let size = (pixels(width)?, pixels(height)?);
         match &mut self.ui {
             None => {
-                let app = A::begin(&std::mem::take(&mut self.kept), &device);
-                let way = |_: &A, _| WAY;
-                let mut ui = Ui::new(app, device, size, window.scale, A::fonts(), way)?;
+                let app = Shown(A::begin(&std::mem::take(&mut self.kept), &device));
+                let way = |_: &Shown<A>, _| WAY;
+                let fonts = self.fonts.take().unwrap_or_else(A::fonts);
+                let mut ui = Ui::new(app, device, size, window.scale, fonts, way)?;
                 if let Some(last) = self.last.take() {
                     let _ = ui.tell_ended(last.line);
                     self.told = Some(last.text);
@@ -94,7 +139,7 @@ impl<A: App> Host<A> {
             }
         }
         self.device = Some(device);
-        let laid = oxi_view::Size {
+        let laid = Size {
             width: size.0,
             height: size.1,
             scale: window.scale,
@@ -164,7 +209,7 @@ impl<A: App> Host<A> {
     /// Whether what the phone writes over the window is to be light.
     pub fn light_clock(&self) -> bool {
         match (&self.ui, &self.device) {
-            (Some(ui), Some(device)) => !A::Look::light(&ui.app().theme(device)),
+            (Some(ui), Some(device)) => !A::Look::light(&ui.app().0.theme(device)),
             _ => false,
         }
     }
@@ -177,15 +222,17 @@ impl<A: App> Host<A> {
 
     /// What the app is to have again if the phone ends it now.
     pub fn kept(&self) -> Vec<u8> {
-        self.ui.as_ref().map_or_else(Vec::new, |ui| ui.app().kept())
+        self.ui
+            .as_ref()
+            .map_or_else(Vec::new, |ui| ui.app().0.kept())
     }
 
-    /// The view, for one who looks for something in it.
-    pub fn ui(&self) -> Option<&Ui<A>> {
-        self.ui.as_ref()
+    /// The app, once it has begun: for a test that looks into it.
+    pub fn app(&self) -> Option<&A> {
+        self.ui.as_ref().map(|ui| &ui.app().0)
     }
 
-    fn does(&mut self, what: impl FnOnce(&mut Ui<A>) -> Wants) -> bool {
+    fn does(&mut self, what: impl FnOnce(&mut Ui<Shown<A>>) -> Wants) -> bool {
         self.ui.as_mut().is_some_and(|ui| what(ui).frame)
     }
 

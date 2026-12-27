@@ -11,8 +11,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-oxi-view.workspace = true
-oxios-uikit = { path = "../../crates/oxios-uikit" }
 oxios-xilem = { path = "../../crates/oxios-xilem" }
 xilem_masonry = "=0.5.0"
-masonry = { version = "=0.5.0", default-features = false }

@@ -48,12 +48,12 @@ pub trait Life {
 }
 
 /// Makes a life for a window.
-type Make = fn() -> Box<dyn Life>;
+type Make = Box<dyn Fn() -> Box<dyn Life> + Send + Sync>;
 
 /// Hands the process over to UIKit, and to the life that `make` makes for the window. For a program's `main`, and
 /// never back.
-pub fn run(make: Make) -> ! {
-    assert!(MAKE.set(make).is_ok(), "an app runs once");
+pub fn run(make: impl Fn() -> Box<dyn Life> + Send + Sync + 'static) -> ! {
+    assert!(MAKE.set(Box::new(make)).is_ok(), "an app runs once");
     pool(|| {
         let delegate = classes();
         let mut texts: Vec<*mut c_char> = std::env::args()

@@ -32,7 +32,11 @@ pub fn run(dir: &Path, next: Option<&Path>, words: Option<&Path>) -> Result<Stri
         }
         None => (MESSAGE.to_owned(), "HEAD".to_owned()),
         Some(message) => {
-            let since = format!("{}..HEAD", published(&root, dir)?);
+            let found = published(&root, dir)?;
+            if tree(&root, "HEAD:./")? == tree(dir, "HEAD^{tree}")? {
+                return Err(format!("{at}: it has all of this already"));
+            }
+            let since = format!("{found}..HEAD");
             let message = crate::text(message)?;
             crate::files::message(&message, words)?;
             // Everything goes, so that a file no longer here is gone there; what follows brings the rest back.

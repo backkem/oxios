@@ -20,6 +20,12 @@ const LINUX: [(&str, &str); 3] = [
     ),
 ];
 
+/// The one font of the test ground, where the loader says that it is, and where it lies here.
+const FONT: [&str; 2] = [
+    "System/Library/Fonts/Roboto-Regular.ttf",
+    concat!(env!("CARGO_MANIFEST_DIR"), "/fonts/Roboto-Regular.ttf"),
+];
+
 /// A packed image.
 #[derive(Clone, Debug)]
 #[non_exhaustive]
@@ -31,14 +37,18 @@ pub struct Image {
 }
 
 impl Ground {
-    /// Builds the loader and packs it with `files`: the name of each in the image, without a `/` before it, and where it is
+    /// Builds the loader and packs it with a font and `files`: the name of each in the image, without a `/` before it, and where it is
     /// here. `title` names the image, and one of the same name is written over.
     ///
     /// # Errors
     /// The loader does not build, or a file is not there or has too long a name.
     pub fn pack(&self, title: &str, files: &[(String, PathBuf)]) -> Result<Image, Error> {
         let start = Instant::now();
-        let mut all = vec![(LOADER[1..].to_owned(), self.loader()?)];
+        let [font, from] = FONT;
+        let mut all = vec![
+            (LOADER[1..].to_owned(), self.loader()?),
+            (font.to_owned(), from.into()),
+        ];
         if let Some(linux) = &self.linux {
             all.extend(LINUX.map(|(name, from)| (name.to_owned(), linux.join(from))));
         }

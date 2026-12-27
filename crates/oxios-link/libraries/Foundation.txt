@@ -3,3 +3,4 @@ library /System/Library/Frameworks/Foundation.framework/Foundation
 
 _NSRunLoopCommonModes
 _NSHomeDirectory
+_NSSearchPathForDirectoriesInDomains

@@ -5,19 +5,19 @@ use std::path::{Path, PathBuf};
 use oxi_view::Letters;
 use oxios_uikit::{Frame, Life, Screen, Touch, Window};
 
-use crate::{App, Host};
+use crate::{App, Build, Host};
 
 /// What an app that is away has kept, in its directory. The file is there only as long as the app is away: whatever ends
 /// it on the screen has it begin afresh.
 const KEPT: &str = "kept";
 
-/// Runs the app. For a program's `main`, and never back.
-pub fn run<A: App>() -> ! {
+/// Runs the app. For a program's `main`, and never back. Which build it is is said where it tells of a crash.
+pub fn run<A: App>(build: Build) -> ! {
     // Before anything else, so that a panic of its beginning is kept too.
     if let Some(dir) = directory() {
-        oxidroid_ending::keep(&dir, A::BUILD);
+        oxidroid_ending::keep(&dir, build);
     }
-    oxios_uikit::run(|| Box::new(Shell::<A>::new()))
+    oxios_uikit::run(move || Box::new(Shell::<A>::new(build)))
 }
 
 /// Without one an app runs all the same, and keeps nothing.
@@ -37,12 +37,12 @@ struct Shell<A: App> {
 }
 
 impl<A: App> Shell<A> {
-    fn new() -> Shell<A> {
+    fn new(build: Build) -> Shell<A> {
         let directory = directory();
         let kept = directory.as_deref().map(take).unwrap_or_default();
         let last = directory
             .as_deref()
-            .and_then(|dir| oxidroid_ending::tell(dir, A::BUILD, &[], &[]));
+            .and_then(|dir| oxidroid_ending::tell(dir, build, &[], &[]));
         Shell {
             host: Host::new(kept, last),
             directory,

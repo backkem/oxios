@@ -12,7 +12,7 @@ use std::ffi::{CStr, CString, c_char, c_void};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, OnceLock, PoisonError};
 
-use super::{Entry, answers, foundation, graphics, layers, threads, uikit};
+use super::{Entry, answers, core_foundation, fonts, foundation, graphics, layers, threads, uikit};
 use crate::stop::stop;
 
 pub const LIBRARY: &str = "/usr/lib/libobjc.A.dylib";
@@ -32,6 +32,7 @@ pub const ANSWERS: &[Entry] = answers! {
     "_object_getClass" => class_of,
     "_objc_retain" => retain,
     "_objc_release" => release,
+    "_objc_retainAutoreleasedReturnValue" => retain,
     "_objc_autoreleasePoolPush" => push_pool,
     "_objc_autoreleasePoolPop" => pop_pool,
 };
@@ -108,6 +109,8 @@ static CLASSES: LazyLock<Mutex<BTreeMap<String, Id>>> = LazyLock::new(|| {
     let mut classes = BTreeMap::new();
     let all = [
         foundation::KINDS,
+        core_foundation::KINDS,
+        fonts::KINDS,
         graphics::KINDS,
         layers::KINDS,
         uikit::KINDS,
@@ -207,6 +210,12 @@ fn name(id: Id) -> String {
         return "a class".to_owned();
     }
     of_class(object.class).name.clone()
+}
+
+/// The name of the class of the object at `id`.
+pub fn kind_of(id: Id, call: &str) -> String {
+    object(id, call);
+    name(id)
 }
 
 /// The class `name`, or an end that names it.
