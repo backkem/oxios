@@ -1,0 +1,2 @@
+# The crate `libc`, 0.2.192, has every program for Apple's systems linked with it, and nothing here takes anything of it.
+library /usr/lib/libiconv.2.dylib

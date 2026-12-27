@@ -1,0 +1,17 @@
+[package]
+name = "oxios"
+description = "The command `cargo oxios`: builds an iPhone app, looks it over, and runs it on this machine"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[dependencies]
+oxios-build = { path = "../oxios-build" }
+oxios-ground = { path = "../oxios-ground" }
+oxios-sign = { path = "../oxios-sign" }

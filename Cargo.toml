@@ -1,0 +1,58 @@
+# iPhone apps in pure Rust: libraries for an app (`crates/oxios-xilem`, `-uikit`, `-objc`), the tool that builds one without
+# Apple's SDK (`crates/oxios`, `-build`, `-link`, `-macho`), the test ground that runs it on a PC (`crates/oxios-ground`,
+# `-loader`), and apps to begin from (`examples`). `programs` are for the checks alone.
+[workspace]
+resolver = "3"
+members = ["crates/*", "examples/*", "programs/*", "xtask"]
+# What is built for this machine. The loader is for ARM64 Linux, and the examples and programs are for the iPhone: `cargo oxios` and
+# `cargo xtask` build them.
+default-members = [
+    "crates/oxios",
+    "crates/oxios-build",
+    "crates/oxios-ground",
+    "crates/oxios-link",
+    "crates/oxios-macho",
+    "crates/oxios-objc",
+    "crates/oxios-plist",
+    "crates/oxios-sign",
+    "crates/oxios-uikit",
+    "crates/oxios-xilem",
+    "examples/counter",
+    "xtask",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[workspace.dependencies]
+# Two of oxidroid's crates that know nothing of Android: a Xilem view as pixels, and the panics that a run keeps for the
+# next. Which commit of it is said here and nowhere else.
+oxi-view = { git = "https://github.com/backkem/oxidroid", rev = "2af7b12f5e8172180f4c015a72dd80e31e500adc" }
+oxidroid-ending = { git = "https://github.com/backkem/oxidroid", rev = "2af7b12f5e8172180f4c015a72dd80e31e500adc" }
+
+# What looks an app over does so in a build for development too: every byte of it.
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+# The examples' and the loader's: a program holds all it needs and nothing else.
+[profile.release]
+panic = "abort"
+lto = true
+codegen-units = 1
+
+# A program that may catch a panic.
+[profile.unwinds]
+inherits = "release"
+panic = "unwind"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "deny"

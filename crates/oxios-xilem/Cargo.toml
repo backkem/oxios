@@ -1,0 +1,16 @@
+[package]
+name = "oxios-xilem"
+description = "An iPhone app whose screen is a Xilem view: its window, its fingers, what it keeps, and what it says after a crash"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+oxi-view.workspace = true
+oxidroid-ending.workspace = true
+oxios-uikit = { path = "../oxios-uikit" }

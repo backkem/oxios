@@ -1,0 +1,8 @@
+# Not called where a font is handed in: Xilem's crate for fonts asks the system for one by these. No signature was needed.
+library /System/Library/Frameworks/CoreFoundation.framework/CoreFoundation
+
+_CFDictionaryCreate
+_CFRelease
+_CFStringCreateWithBytes
+_CFStringGetBytes
+_CFStringGetLength

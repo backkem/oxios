@@ -1,0 +1,6 @@
+screen 390 844 3 covered 47 0 34 0
+wait 40
+touch 1 down 100 200
+touch 2 down 200 300
+wait 40
+picture last

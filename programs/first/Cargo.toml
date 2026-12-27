@@ -1,0 +1,16 @@
+[package]
+name = "first"
+description = "The test ground's first program: a line, memory, a thread, the clock, a file, an exit code"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Calls a function the loader has no answer for, which `cargo xtask check` wants it to name.
+stranger = []
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "deny"

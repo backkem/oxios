@@ -1,0 +1,5 @@
+# Apple's documentation of Foundation.
+library /System/Library/Frameworks/Foundation.framework/Foundation
+
+_NSRunLoopCommonModes
+_NSHomeDirectory

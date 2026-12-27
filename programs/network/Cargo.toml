@@ -1,0 +1,12 @@
+[package]
+name = "network"
+description = "The test ground's program for sockets, an event loop, and directories"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "deny"

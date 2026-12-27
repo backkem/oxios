@@ -1,0 +1,65 @@
+# All that a person does to a phone. Started with `fall`, which has the third tap end the app.
+screen 390 844 3 covered 47 0 34 0
+night
+wait 100
+picture night
+touch 1 down 195 460
+wait 50
+touch 1 up 195 460
+wait 100
+picture one
+day
+wait 50
+picture day
+letters 28
+wait 50
+picture letters
+screen 844 390 3 covered 0 47 21 47
+picture turned
+# The button is where it is seen, on the turned phone too. The second finger is not heard.
+touch 1 down 422 220
+touch 2 down 10 10
+wait 50
+touch 2 up 10 10
+touch 1 up 422 220
+wait 100
+picture two
+# What happens to the phone while the app is away is seen when it is back.
+leave
+screen 390 844 3 covered 47 0 34 0
+night
+letters 17
+wait 2000
+back
+picture back
+# A finger that was down when the person went pressed nothing.
+touch 1 down 195 460
+leave
+wait 1000
+# The phone ends the app, which has the count again.
+end
+wait 100
+picture again
+touch 1 down 195 460
+wait 50
+touch 1 up 195 460
+crashed
+# It says so, and begins afresh.
+wait 100
+picture told
+# "Share", and "Close".
+touch 1 down 244 115
+wait 50
+touch 1 up 244 115
+wait 50
+touch 1 down 326 115
+wait 50
+touch 1 up 326 115
+wait 100
+picture closed
+# It says it once.
+leave
+end
+wait 100
+picture last
+close

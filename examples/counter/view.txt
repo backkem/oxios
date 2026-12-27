@@ -1,0 +1,13 @@
+# What oxi-view's own test says of its counter, for the taps in taps.txt: cut from its tests/record/record.txt, unchanged.
+0 ms: rows Some(0..1170), b157dc47548332ae
+100 ms: Down(270.0, 636.0), frame true
+108 ms: rows Some(512..768), ee8e42d358db4e77
+160 ms: Up(270.0, 636.0), frame true
+166 ms: rows Some(384..768), 3cd2b51a27fa40bc
+400 ms: Down(273.0, 636.0), frame true
+420 ms: Up(273.0, 636.0), frame true
+425 ms: rows Some(384..768), d782d8726b27cb26
+600 ms: Down(270.0, 636.0), frame true
+616 ms: Move(270.0, 936.0), frame true
+632 ms: Up(270.0, 936.0), frame true
+640 ms: rows None, d782d8726b27cb26

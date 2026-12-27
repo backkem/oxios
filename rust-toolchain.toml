@@ -1,0 +1,5 @@
+[toolchain]
+channel = "1.100"
+# The apps, and the test ground's loader.
+targets = ["aarch64-apple-ios", "aarch64-unknown-linux-musl"]
+components = ["rustfmt", "clippy"]

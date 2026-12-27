@@ -1,0 +1,12 @@
+[package]
+name = "oxios-ground"
+description = "Runs a program built for the iPhone on this machine: packs it with the loader, starts wasmshim, and gives back what it said and showed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"

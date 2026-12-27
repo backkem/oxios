@@ -1,0 +1,19 @@
+[package]
+name = "oxios-loader"
+description = "Runs a program built for the iPhone on ARM64 Linux, answering what it calls of Apple's system"
+version.workspace = true
+edition.workspace = true
+# What builds the loader: `crates/oxios-ground/src/loader.rs`.
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Opens Vulkan's library for a program: then it is itself no longer all in one file.
+vulkan = []
+
+[dependencies]
+oxios-macho = { path = "../oxios-macho" }
+
+[lints]
+workspace = true

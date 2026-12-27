@@ -1,0 +1,13 @@
+[package]
+name = "oxios-macho"
+description = "Reads a program in Apple's file format, Mach-O: what must be mapped, tied and started"
+version.workspace = true
+edition.workspace = true
+# What builds the loader: `crates/oxios-ground/src/loader.rs`.
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"

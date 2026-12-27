@@ -1,0 +1,4 @@
+[alias]
+# An iPhone app, built, looked over, or run here: `cargo oxios build -p counter`.
+oxios = "run --quiet --package oxios --"
+xtask = "run --quiet --package xtask --"

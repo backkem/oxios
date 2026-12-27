@@ -1,0 +1,14 @@
+# An app's work while the person is elsewhere, where the phone has no network: the phone lets it go on for a moment, and then
+# stops it. What they copy there is there for it when it is back.
+screen 390 844 3 covered 47 0 34 0
+says told: 3
+network gone
+leave
+wait 300
+halt 30000
+wait 100
+copies one text & "another"
+network there
+back
+says told: 9
+close

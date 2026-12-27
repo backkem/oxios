@@ -1,0 +1,15 @@
+[package]
+name = "window"
+description = "The test ground's first window: one colour that moves with the time and changes under a finger"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+oxios-objc = { path = "../../crates/oxios-objc" }
+oxios-uikit = { path = "../../crates/oxios-uikit" }
+
+[lints.rust]
+missing_docs = "deny"

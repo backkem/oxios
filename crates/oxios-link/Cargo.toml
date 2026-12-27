@@ -1,0 +1,12 @@
+[package]
+name = "oxios-link"
+description = "What a program is linked against in place of Apple's SDK: stub libraries, from lists written by hand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"

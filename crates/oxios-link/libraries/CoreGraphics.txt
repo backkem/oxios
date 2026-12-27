@@ -1,0 +1,10 @@
+# Apple's documentation of Core Graphics.
+library /System/Library/Frameworks/CoreGraphics.framework/CoreGraphics
+
+_CGColorSpaceCreateWithName
+_CGColorSpaceRelease
+_CGDataProviderCreateWithData
+_CGDataProviderRelease
+_CGImageCreate
+_CGImageRelease
+_kCGColorSpaceSRGB

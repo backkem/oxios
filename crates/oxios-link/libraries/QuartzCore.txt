@@ -1,0 +1,4 @@
+# Core Animation: Apple's documentation of QuartzCore.
+library /System/Library/Frameworks/QuartzCore.framework/QuartzCore
+
+_CACurrentMediaTime

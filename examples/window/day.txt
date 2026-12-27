@@ -1,0 +1,21 @@
+# The screen of an iPhone of 6.1 inches.
+screen 390 844 3 covered 47 0 34 0
+wait 100
+picture first
+touch 1 down 100 200
+wait 50
+touch 2 down 300.5 400
+touch 1 move 110 210
+wait 50
+picture touched
+touch 1 up 110 210
+# The second finger is still down when the person goes.
+leave
+wait 2000
+back
+wait 100
+picture back
+touch 1 down 5 5
+touch 1 up 5 5
+wait 20
+close

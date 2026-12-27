@@ -1,0 +1,5 @@
+# Classes are asked for by name while the program runs, and are not here: `crates/oxios-loader/src/system/uikit.rs`.
+# Apple's documentation of UIKit.
+library /System/Library/Frameworks/UIKit.framework/UIKit
+
+_UIApplicationMain

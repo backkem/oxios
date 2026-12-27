@@ -1,0 +1,20 @@
+[package]
+name = "oxios-build"
+description = "Builds an iPhone app written in Rust: from its Cargo package to the app's folder, with nothing but Rust's own tools"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[dependencies]
+oxios-link = { path = "../oxios-link" }
+oxios-macho = { path = "../oxios-macho" }
+oxios-plist = { path = "../oxios-plist" }
+oxios-sign = { path = "../oxios-sign" }
+# What cargo says of a package and of what it built.
+serde_json = "1.0"

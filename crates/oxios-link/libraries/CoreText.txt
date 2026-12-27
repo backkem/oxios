@@ -1,0 +1,8 @@
+# As CoreFoundation.txt.
+library /System/Library/Frameworks/CoreText.framework/CoreText
+
+_CTFontCopyFamilyName
+_CTFontCreateForString
+_CTFontCreateForStringWithLanguage
+_CTFontCreateWithFontDescriptor
+_CTFontDescriptorCreateWithAttributes

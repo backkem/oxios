@@ -1,0 +1,24 @@
+[package]
+name = "oxios-sign"
+description = "Signs an iPhone app's folder on any PC: the sealed files, the entitlements, the code directory and the signature over it"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
+
+[dependencies]
+oxios-macho = { path = "../oxios-macho" }
+oxios-plist = { path = "../oxios-plist" }
+# RustCrypto's, for this tool alone: no app links one. The key and its signature; the hashes; a certificate read, and with it the
+# DER (`der`, `spki`) that it, the signature and the request for a certificate are written in.
+rsa = { version = "=0.10.0", default-features = false, features = ["encoding", "getrandom", "pkcs1v15", "std"] }
+sha1 = { version = "=0.11.0", default-features = false }
+sha2 = { version = "=0.11.1", default-features = false, features = ["oid"] }
+x509-cert = { version = "=0.3.2", default-features = false, features = ["pem", "std"] }
+# The system's own chance, by which a key is made; `rsa` brings it as well.
+getrandom = { version = "=0.4.4", features = ["sys_rng"] }

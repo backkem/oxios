@@ -1,0 +1,182 @@
+# What a program here may take from the iPhone's C library, a name a line. Written by hand, name by name, as the
+# linker said that one of our own programs lacks it; nothing here was read out of a file of Apple's.
+# A name that is not here stops the build. `cargo xtask check` wants every name here to be used.
+#
+# After each group: where the functions' signatures and constants were taken from.
+library /usr/lib/libSystem.B.dylib
+also c m
+
+# What `std` alone asks for (`cargo xtask imports empty`).
+
+# The crate `libc`, 0.2.192.
+___error
+_abort
+_close
+_closedir
+_dirfd
+_dup
+_fcntl
+_free
+_fstat
+_getcwd
+_getenv
+_malloc
+_memcmp
+_memcpy
+_memmove
+_mmap
+_munmap
+_open
+_opendir
+_posix_memalign
+_pthread_mutex_destroy
+_pthread_mutex_init
+_pthread_mutex_lock
+_pthread_mutex_trylock
+_pthread_mutex_unlock
+_pthread_mutexattr_destroy
+_pthread_mutexattr_init
+_pthread_mutexattr_settype
+_pthread_setname_np
+_pthread_threadid_np
+_readdir
+_realloc
+_signal
+_strerror_r
+_strlen
+_write
+_writev
+__dyld_get_image_header
+__dyld_get_image_name
+__dyld_get_image_vmaddr_slide
+__dyld_image_count
+
+# Rust's `std`, `sys/sync/thread_parking/darwin.rs`.
+_dispatch_release
+_dispatch_semaphore_create
+_dispatch_semaphore_signal
+_dispatch_semaphore_wait
+
+# `_tlv_atexit`: Rust's `std`, `sys/thread_local/guard/apple.rs`. `_tlv_bootstrap` is asked for by the compiler, for a
+# thread's own variables: LLVM, `AArch64CallingConvention.td` and its code for them.
+__tlv_atexit
+__tlv_bootstrap
+
+# The Itanium C++ ABI, its part on exceptions. None is called where a panic ends the program without a backtrace.
+__Unwind_Backtrace
+__Unwind_GetDataRelBase
+__Unwind_GetIP
+__Unwind_GetIPInfo
+__Unwind_GetLanguageSpecificData
+__Unwind_GetRegionStart
+__Unwind_GetTextRelBase
+__Unwind_Resume
+__Unwind_SetGR
+__Unwind_SetIP
+
+# What `first` asks for besides.
+
+# The crate `libc`, 0.2.192.
+_calloc
+_clock_gettime
+_lseek
+_nanosleep
+_pthread_attr_destroy
+_pthread_attr_init
+_pthread_attr_setstacksize
+_pthread_create
+_pthread_detach
+_pthread_join
+_read
+_sched_yield
+_sysconf
+
+# Rust's `std`, as above.
+_dispatch_time
+
+# For the program's arguments: Rust's `std`, `sys/args/unix.rs`. By the compiler, for memory set to zero: LLVM.
+__NSGetArgc
+__NSGetArgv
+_bzero
+
+# What `window` asks for besides: by the compiler, as `_bzero`.
+_memset
+
+# What an app with a Xilem view, `counter`, asks for besides.
+
+# Mathematics. C's standard.
+_atan2
+_atan2f
+_cbrt
+_cbrtf
+_cos
+_expf
+_fmod
+_hypot
+_hypotf
+_log
+_log2
+_pow
+_powf
+_sin
+_tan
+_tanf
+
+# Asked for by the compiler: a sine and a cosine together, and memory set to a pattern. How the first two give both back
+# is read off the instructions rustc writes for `sin_cos`; the third is the crate `libc`'s, 0.2.192.
+___sincos_stret
+___sincosf_stret
+_memset_pattern16
+
+# Where a thread waits for another: Rust's `std`. The crate `libc`, 0.2.192.
+_pthread_cond_broadcast
+_pthread_cond_destroy
+_pthread_cond_signal
+_pthread_cond_wait
+
+# What Rust's standard library asks when a map is made and when a feature of the processor is asked for:
+# `library/std/src/sys/random/apple.rs`, `library/std_detect/src/detect/os/darwin/aarch64.rs`.
+_CCRandomGenerateBytes
+_sysctlbyname
+
+# Files that an app keeps, and the number of its process: Rust's `std`. The crate `libc`, 0.2.192.
+_getpid
+_mkdir
+_rename
+_stat
+_unlink
+
+# What `first` asks for besides where a panic may be caught: the Itanium C++ ABI, "Exception Handling", as Rust's crate `unwind`
+# declares them.
+__Unwind_DeleteException
+__Unwind_RaiseException
+
+# What `network` asks for besides: sockets, an event loop, directories. The crate `libc`, 0.2.192.
+_accept
+_bind
+_connect
+_freeaddrinfo
+_fstatat
+_fdopendir
+_ftruncate
+_gai_strerror
+_getaddrinfo
+_getpeername
+_getsockname
+_getsockopt
+_ioctl
+_kevent
+_kqueue
+_listen
+_lstat
+_openat
+_poll
+_recv
+_recvfrom
+_rmdir
+_send
+_sendto
+_setsockopt
+_shutdown
+_socket
+_unlinkat

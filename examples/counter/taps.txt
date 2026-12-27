@@ -1,0 +1,26 @@
+# The taps of the record that `oxi-view` keeps of its own counter, on a screen as large as that one's: 540 by 1170 pixels.
+# Its pictures must be that record's.
+screen 360 780 1.5 covered 0 0 0 0
+night
+wait 100
+picture none
+touch 1 down 180 424
+wait 50
+picture held
+touch 1 up 180 424
+wait 100
+picture one
+touch 1 down 182 424
+wait 20
+touch 1 up 182 424
+wait 50
+picture two
+# One that is dragged off the button counts nothing.
+touch 1 down 180 424
+wait 16
+touch 1 move 180 624
+wait 16
+touch 1 up 180 624
+wait 50
+picture off
+close

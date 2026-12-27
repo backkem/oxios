@@ -1,0 +1,15 @@
+[package]
+name = "mistakes"
+description = "A window that makes the mistake it is told by name, for the test ground to catch"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+oxios-objc = { path = "../../crates/oxios-objc" }
+oxios-uikit = { path = "../../crates/oxios-uikit" }
+
+[lints]
+workspace = true

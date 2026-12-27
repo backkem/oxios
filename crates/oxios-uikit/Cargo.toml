@@ -1,0 +1,14 @@
+[package]
+name = "oxios-uikit"
+description = "An iPhone app in Rust alone: its scene's life as safe calls, its window's pixels, its touches and the display's frames"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[target.'cfg(target_os = "ios")'.dependencies]
+oxios-objc = { path = "../oxios-objc" }
+
+[lints]
+workspace = true

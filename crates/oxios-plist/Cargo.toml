@@ -1,0 +1,12 @@
+[package]
+name = "oxios-plist"
+description = "Property lists as XML, read and written: the form of an app's Info.plist, its entitlements and its sealed resources"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints.rust]
+missing_docs = "deny"
+unsafe_code = "forbid"
