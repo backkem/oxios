@@ -112,6 +112,8 @@ The code is our own, written to a published description; no code was copied.
 
 ## For a run on the test ground alone
 
+What a run takes, whose it is and under which licence, is in [`docs/test-ground-licences.md`](docs/test-ground-licences.md).
+
 Not here, and never in an app: whoever runs an app with `cargo oxios run --linux DIR` fetches these packages of Alpine Linux
 v3.23 for `aarch64`, each below `https://dl-cdn.alpinelinux.org/alpine/v3.23/`, and unpacks them into `DIR`.
 

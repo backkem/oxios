@@ -221,7 +221,8 @@ are looked up in public documentation and written down by hand. If you read one 
 ## Licence
 
 MIT (`LICENSE-MIT`) or Apache 2.0 (`LICENSE-APACHE`), whichever you prefer. `LINEAGE.md` lists everything this project was made
-from, and under which licence.
+from, and under which licence. What a run on your PC takes besides, which you fetch yourself, is in
+[`docs/test-ground-licences.md`](docs/test-ground-licences.md).
 
 Unless you explicitly state otherwise, any contribution intentionally submitted for inclusion in the work by you, as defined
 in the Apache-2.0 license, shall be dual licensed as above, without any additional terms or conditions.
